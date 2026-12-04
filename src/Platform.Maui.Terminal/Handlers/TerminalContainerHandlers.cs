@@ -609,6 +609,8 @@ public sealed class TerminalLayoutHandler : TerminalViewHandler<ILayout, Termina
     {
     }
 
+    object ILayoutHandler.PlatformView => PlatformView;
+
     protected override TerminalLayoutView CreatePlatformView() => new();
 
     public override void SetVirtualView(IView view)

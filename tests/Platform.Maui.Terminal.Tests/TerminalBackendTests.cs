@@ -254,6 +254,8 @@ public sealed class EndToEndTerminalMauiTests
         Assert.NotNull(rootGrid);
         Assert.Equal(1280, page!.Frame.Width, 1);
         Assert.Equal(720, page!.Frame.Height, 1);
+        var layoutHandler = Assert.IsAssignableFrom<ILayoutHandler>(rootGrid.Handler);
+        Assert.Same(rootGrid.Handler.PlatformView, layoutHandler.PlatformView);
 
         // Now simulate terminal resize to 1600x900
         app.Compositor.Resize(new TerminalGeometry(200, 56, 1600, 900));

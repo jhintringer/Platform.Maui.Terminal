@@ -681,8 +681,10 @@ public sealed class TerminalBorderHandler : TerminalViewHandler<IBorderView, Ter
     {
         if (border.Shape is RoundRectangle rr)
             handler.PlatformView.CornerRadius = (float)rr.CornerRadius.TopLeft;
+#pragma warning disable CS0618 // Preserve corner radius support for legacy Frame controls.
         else if (border is Frame frame)
             handler.PlatformView.CornerRadius = frame.CornerRadius;
+#pragma warning restore CS0618
         handler.PlatformView.Invalidate();
     }
 }

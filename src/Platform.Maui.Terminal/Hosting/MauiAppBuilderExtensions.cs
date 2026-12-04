@@ -101,7 +101,9 @@ public static class MauiAppBuilderExtensions
             handlers.AddHandler<AbsoluteLayout, TerminalLayoutHandler>();
             handlers.AddHandler<ContentView, TerminalContentViewHandler>();
             handlers.AddHandler<Border, TerminalBorderHandler>();
+#pragma warning disable CS0618 // Keep existing applications using legacy Frame controls working.
             handlers.AddHandler<Frame, TerminalBorderHandler>();
+#pragma warning restore CS0618
             handlers.AddHandler<ScrollView, TerminalScrollViewHandler>();
 
             // Basic display controls
