@@ -67,16 +67,13 @@ publish output and expose app identity to `TerminalAppInfo`.
 ```csharp
 using Microsoft.Maui.Hosting;
 using Platform.Maui.Terminal.Hosting;
-using Platform.Maui.Terminal.Essentials.Hosting;
 
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder
-            .UseMauiAppTerminal<App>()
-            .AddTerminalEssentials();
+        builder.UseMauiAppTerminal<App>();
 
         return builder.Build();
     }

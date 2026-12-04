@@ -5,7 +5,6 @@ using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Hosting;
 using Platform.Maui.Terminal.Adapters;
 using Platform.Maui.Terminal.Compositor;
-using Platform.Maui.Terminal.Essentials.Hosting;
 using Platform.Maui.Terminal.Hosting;
 using Platform.Maui.Terminal.Platform;
 using Platform.Maui.Terminal.Terminal;
@@ -204,9 +203,7 @@ public sealed class EndToEndTerminalMauiTests
         {
             TestDynamicApp.PageFactory = _pageFactory;
             var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiAppTerminal<TestDynamicApp>(_configureOptions)
-                .AddTerminalEssentials();
+            builder.UseMauiAppTerminal<TestDynamicApp>(_configureOptions);
             return builder.Build();
         }
     }

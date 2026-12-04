@@ -1,4 +1,4 @@
-name: Build and publish NuGet packages
+name: Build and publish NuGet package
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       publish:
-        description: 'Publish packages to NuGet.org after tests pass'
+        description: 'Publish package to NuGet.org after tests pass'
         required: true
         default: false
         type: boolean
@@ -52,23 +52,16 @@ jobs:
       - name: Restore test dependencies
         run: dotnet restore .\tests\Platform.Maui.Terminal.Tests\Platform.Maui.Terminal.Tests.csproj -p:Version=$env:PACKAGE_VERSION
 
-      - name: Restore companion package dependencies
-        run: dotnet restore .\src\Platform.Maui.Terminal.Essentials\Platform.Maui.Terminal.Essentials.csproj -p:Version=$env:PACKAGE_VERSION
-
       - name: Build and test Release
         run: dotnet test .\tests\Platform.Maui.Terminal.Tests\Platform.Maui.Terminal.Tests.csproj --configuration Release --no-restore -p:Version=$env:PACKAGE_VERSION -p:GeneratePackageOnBuild=false --logger trx --results-directory .\artifacts\TestResults
 
       - name: Pack terminal backend
         run: dotnet pack .\src\Platform.Maui.Terminal\Platform.Maui.Terminal.csproj --configuration Release --no-restore -p:Version=$env:PACKAGE_VERSION -p:GeneratePackageOnBuild=false --output .\artifacts\packages
 
-      - name: Pack Essentials companion
-        run: dotnet pack .\src\Platform.Maui.Terminal.Essentials\Platform.Maui.Terminal.Essentials.csproj --configuration Release --no-restore -p:Version=$env:PACKAGE_VERSION -p:GeneratePackageOnBuild=false --output .\artifacts\packages
-
       - name: Verify package output
         run: |
           $expected = @(
-            "Platform.Maui.Terminal.$env:PACKAGE_VERSION.nupkg",
-            "Platform.Maui.Terminal.Essentials.$env:PACKAGE_VERSION.nupkg"
+            "Platform.Maui.Terminal.$env:PACKAGE_VERSION.nupkg"
           )
           $actual = @(Get-ChildItem .\artifacts\packages -Filter *.nupkg | Select-Object -ExpandProperty Name)
           if (Compare-Object ($expected | Sort-Object) ($actual | Sort-Object)) {
@@ -127,8 +120,8 @@ jobs:
             throw 'NuGet Trusted Publishing did not return a short-lived API key.'
           }
           $packages = @(Get-ChildItem .\artifacts\packages -Filter *.nupkg)
-          if ($packages.Count -ne 2) {
-            throw "Expected two tested packages, found $($packages.Count)."
+          if ($packages.Count -ne 1) {
+            throw "Expected one tested package, found $($packages.Count)."
           }
           foreach ($package in $packages) {
             dotnet nuget push $package.FullName --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY --skip-duplicate

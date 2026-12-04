@@ -1,5 +1,4 @@
 using CommunityToolkit.Maui.Views;
-using Platform.Maui.Terminal.Essentials.Hosting;
 using Platform.Maui.Terminal.Hosting;
 using Platform.Maui.Terminal.Platform;
 using Platform.Maui.Terminal.ServerMonitor.Adapters;
@@ -79,8 +78,7 @@ public static class MauiProgram {
           options.DefaultPixelWidth = 1440;
           options.DefaultPixelHeight = 900;
         })
-        .UseServerMonitorAdapters()
-        .AddTerminalEssentials();
+        .UseServerMonitorAdapters();
 
     return builder.Build();
   }

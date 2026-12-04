@@ -2,7 +2,6 @@ using CommunityToolkit.Maui.Views;
 using Mapsui;
 using Mapsui.Projections;
 using Platform.Maui.Terminal.Adapters;
-using Platform.Maui.Terminal.Essentials.Hosting;
 using Platform.Maui.Terminal.Hosting;
 using Platform.Maui.Terminal.Platform;
 using SkiaSharp;
@@ -91,8 +90,7 @@ public static class MauiProgram {
           options.TargetFps = 120;
           options.EnableSixelBandDiffing = true;
         })
-        .UseSampleMapsuiAndCamera()
-        .AddTerminalEssentials();
+        .UseSampleMapsuiAndCamera();
 
     return builder.Build();
   }
