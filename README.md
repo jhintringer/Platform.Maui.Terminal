@@ -1,8 +1,8 @@
 # Platform.Maui.Terminal
 
-A full-featured **Terminal (Sixel) Backend for .NET 10 MAUI**, modeled after [`Microsoft.Maui.Platforms.Linux.Gtk4`](https://github.com/Redth/Platform.Maui.Linux.Gtk4) and `Platform.Maui.Web`.
+A full-featured **Terminal (Sixel) Backend for .NET 10 MAUI**, inspired by [`Microsoft.Maui.Platforms.Linux.Gtk4`](https://github.com/Redth/Platform.Maui.Linux.Gtk4) and [`Platform.Maui.Web`](https://github.com/shinyorg/mauiplatforms).
 
-Reference `Platform.Maui.Terminal` and `Platform.Maui.Terminal.Essentials` in any `.NET 10 MAUI` project to render your entire MAUI application UI inside a Sixel-capable terminal (`Windows Terminal`, `WezTerm`, `foot`, `mlterm`, `xterm -ti vt340`, `kitty`) at full terminal pixel dimensions with dynamic resize reflow, mouse & keyboard input, interactive MAUI controls, and a **Universal Offscreen SkiaSharp Adapter** for rendering `Mapsui`, `WebView`, `SKCanvasView`, `MapLibre`, and `CameraView`.
+Reference `Platform.Maui.Terminal` in any `.NET 10 MAUI` project to render your entire MAUI application UI inside a Sixel-capable terminal (`Windows Terminal`, `WezTerm`, `foot`, `mlterm`, `xterm -ti vt340`, `kitty`) at full terminal pixel dimensions with dynamic resize reflow, mouse & keyboard input, interactive MAUI controls, and a **Universal Offscreen SkiaSharp Adapter** for rendering `Mapsui`, `WebView`, `SKCanvasView`, `MapLibre`, and `CameraView`.
 
 ---
 
@@ -51,7 +51,6 @@ Reference `Platform.Maui.Terminal` and `Platform.Maui.Terminal.Essentials` in an
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Platform.Maui.Terminal" Version="0.1.0" />
-    <PackageReference Include="Platform.Maui.Terminal.Essentials" Version="0.1.0" />
   </ItemGroup>
 </Project>
 ```
@@ -125,52 +124,6 @@ TerminalOffscreen.SetPaintDelegate(myView, (canvas, rect) =>
     // Draw directly onto the terminal's offscreen SKCanvas!
 });
 ```
-
-## Publishing the Sample and ServerMonitor
-
-Both projects include folder publish profiles under `Properties\PublishProfiles`:
-
-The backend and sample projects declare their terminal build settings, app
-identity metadata, and resource output/publish rules directly in their `.csproj`
-files. No separate `build` or `buildTransitive` folders or packaged MSBuild
-imports are required; consuming apps own their build configuration.
-
-Terminal resource discovery is always enabled: images, fonts, raw assets, and
-available app icons are included without an `EnableDefaultMauiResourceItems` gate.
-
-| Profile | Target | Output within each project |
-| --- | --- | --- |
-| `Ubuntu-x64` | Ubuntu Linux x64 (`linux-x64`) | `bin\Release\net10.0\linux-x64\publish\` |
-| `Windows-x64` | Windows x64 (`win-x64`) | `bin\Release\net10.0\win-x64\publish\` |
-
-In Visual Studio, right-click either project, select **Publish**, choose the profile,
-and click **Publish**. If the projects were already open when their project files
-changed, reload them (or reopen the solution) to refresh the Publish command.
-The terminal apps keep `UseMaui` enabled for building, but remove the IDE-only
-`Maui` project capability after the SDK imports so Visual Studio uses its standard
-folder publisher instead of the native Android/iOS/Windows MAUI publisher.
-Alternatively, run these commands from the repository root:
-
-```powershell
-dotnet publish .\samples\Platform.Maui.Terminal.Sample\Platform.Maui.Terminal.Sample.csproj -c Release -p:PublishProfile=Ubuntu-x64
-dotnet publish .\samples\Platform.Maui.Terminal.Sample\Platform.Maui.Terminal.Sample.csproj -c Release -p:PublishProfile=Windows-x64
-dotnet publish .\samples\Platform.Maui.Terminal.ServerMonitor\Platform.Maui.Terminal.ServerMonitor.csproj -c Release -p:PublishProfile=Ubuntu-x64
-dotnet publish .\samples\Platform.Maui.Terminal.ServerMonitor\Platform.Maui.Terminal.ServerMonitor.csproj -c Release -p:PublishProfile=Windows-x64
-```
-
-The profiles produce self-contained Release deployments: the target machine does
-not need .NET installed. Trimming and single-file bundling are disabled to preserve
-MAUI reflection and native-library loading. Copy the **entire publish folder** to
-the target machine; these profiles do not upload files or create installers.
-
-On Windows, run `Platform.Maui.Terminal.Sample.exe` or
-`Platform.Maui.Terminal.ServerMonitor.exe` in a Sixel-capable terminal.
-On Ubuntu, use a [.NET 10-supported Ubuntu version](https://learn.microsoft.com/dotnet/core/install/linux-ubuntu)
-and install the native dependencies listed there, plus `libfontconfig1` for
-SkiaSharp. If transferring from Windows, grant execute permission with
-`chmod +x Platform.Maui.Terminal.Sample` (or `Platform.Maui.Terminal.ServerMonitor`),
-then run that executable from the publish directory in a Sixel-capable terminal.
-These profiles target x64, not ARM64.
 
 ## Testing
 

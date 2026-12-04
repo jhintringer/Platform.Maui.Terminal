@@ -1,0 +1,129 @@
+name: Build and publish NuGet packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version (for example, 0.1.0 or 0.2.0-beta.1)'
+        required: true
+        type: string
+      publish:
+        description: 'Publish packages to NuGet.org after tests pass'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Set package version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $version = if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $env:GITHUB_REF_NAME.Substring(1)
+          } else {
+            $env:INPUT_VERSION
+          }
+          if ($version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$') {
+            throw "Invalid NuGet version '$version'. Use a version such as 0.1.0 or 0.2.0-beta.1."
+          }
+          "PACKAGE_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Restore test dependencies
+        run: dotnet restore .\tests\Platform.Maui.Terminal.Tests\Platform.Maui.Terminal.Tests.csproj -p:Version=$env:PACKAGE_VERSION
+
+      - name: Restore companion package dependencies
+        run: dotnet restore .\src\Platform.Maui.Terminal.Essentials\Platform.Maui.Terminal.Essentials.csproj -p:Version=$env:PACKAGE_VERSION
+
+      - name: Build and test Release
+        run: dotnet test .\tests\Platform.Maui.Terminal.Tests\Platform.Maui.Terminal.Tests.csproj --configuration Release --no-restore -p:Version=$env:PACKAGE_VERSION -p:GeneratePackageOnBuild=false --logger trx --results-directory .\artifacts\TestResults
+
+      - name: Pack terminal backend
+        run: dotnet pack .\src\Platform.Maui.Terminal\Platform.Maui.Terminal.csproj --configuration Release --no-restore -p:Version=$env:PACKAGE_VERSION -p:GeneratePackageOnBuild=false --output .\artifacts\packages
+
+      - name: Pack Essentials companion
+        run: dotnet pack .\src\Platform.Maui.Terminal.Essentials\Platform.Maui.Terminal.Essentials.csproj --configuration Release --no-restore -p:Version=$env:PACKAGE_VERSION -p:GeneratePackageOnBuild=false --output .\artifacts\packages
+
+      - name: Verify package output
+        run: |
+          $expected = @(
+            "Platform.Maui.Terminal.$env:PACKAGE_VERSION.nupkg",
+            "Platform.Maui.Terminal.Essentials.$env:PACKAGE_VERSION.nupkg"
+          )
+          $actual = @(Get-ChildItem .\artifacts\packages -Filter *.nupkg | Select-Object -ExpandProperty Name)
+          if (Compare-Object ($expected | Sort-Object) ($actual | Sort-Object)) {
+            throw "Unexpected NuGet package output: $($actual -join ', ')"
+          }
+
+      - name: Upload NuGet packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts\packages\*.nupkg
+          if-no-files-found: error
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: artifacts\TestResults\*.trx
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Download tested packages
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts\packages
+
+      - name: Publish to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
+            throw 'Set the NUGET_API_KEY repository secret before publishing.'
+          }
+          $packages = @(Get-ChildItem .\artifacts\packages -Filter *.nupkg)
+          if ($packages.Count -ne 2) {
+            throw "Expected two tested packages, found $($packages.Count)."
+          }
+          foreach ($package in $packages) {
+            dotnet nuget push $package.FullName --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY --skip-duplicate
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
