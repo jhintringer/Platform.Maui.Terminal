@@ -35,6 +35,16 @@ Reference `Platform.Maui.Terminal` in any `.NET 10 MAUI` project to render your 
 
 ---
 
+## Screenshots
+
+![Interactive UI](.github/screenshots/screen1.png)
+![Mapsui Example](.github/screenshots/screen2.png)
+![WebView Rendering](.github/screenshots/screen3.png)
+![Native Camera Support](.github/screenshots/screen4.png)
+![Resizable](.github/screenshots/screen5.png)
+
+---
+
 ## Quick Start (NuGet / Project Reference)
 
 ### 1. Project File (`.csproj`)
