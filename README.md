@@ -1,3 +1,5 @@
+[![Build](https://github.com/jhintringer/Platform.Maui.Terminal/actions/workflows/build.yml/badge.svg)](https://github.com/jhintringer/Platform.Maui.Terminal/actions/workflows/build.yml) [![NuGet Package](https://shields.io/nuget/v/Platform.Maui.Terminal)](https://www.nuget.org/packages/Platform.Maui.Terminal) 
+
 # Platform.Maui.Terminal
 
 A full-featured **Terminal (Sixel) Backend for .NET 10 MAUI**, inspired by [`Microsoft.Maui.Platforms.Linux.Gtk4`](https://github.com/Redth/Platform.Maui.Linux.Gtk4) and [`Platform.Maui.Web`](https://github.com/shinyorg/mauiplatforms).
