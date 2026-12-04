@@ -1,0 +1,112 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Platform.Maui.Terminal</RootNamespace>
+
+		<Authors>Jochen Hintringer</Authors>
+    <PackageId>Platform.Maui.Terminal</PackageId>
+    <Version>0.1.0</Version>
+		
+    <Description>A .NET 10 MAUI backend for rendering interactive MAUI applications in Sixel-capable terminals via offscreen SkiaSharp compositing.</Description>
+    <PackageTags>maui;terminal;sixel;skiasharp;console;tui;offscreen;webview</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\packages</PackageOutputPath>
+    <NoWarn>$(NoWarn);NU5128;NU1701;MCTC001</NoWarn>
+    <DefineConstants>$(DefineConstants);TERMINAL;MAUI_TERMINAL</DefineConstants>
+    <DisableMauiImplicitPackageReferences Condition="'$(DisableMauiImplicitPackageReferences)' == ''">true</DisableMauiImplicitPackageReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvailableItemName Include="MauiAsset" />
+    <AvailableItemName Include="MauiImage" />
+    <AvailableItemName Include="MauiIcon" />
+    <AvailableItemName Include="MauiFont" />
+    <AvailableItemName Include="MauiSplashScreen" />
+    <AssemblyMetadata Include="MauiApplicationId" Value="$(ApplicationId)" Condition="'$(ApplicationId)' != ''" />
+    <AssemblyMetadata Include="MauiApplicationTitle" Value="$(ApplicationTitle)" Condition="'$(ApplicationTitle)' != ''" />
+    <AssemblyMetadata Include="MauiApplicationDisplayVersion" Value="$(ApplicationDisplayVersion)" Condition="'$(ApplicationDisplayVersion)' != ''" />
+    <AssemblyMetadata Include="MauiApplicationVersion" Value="$(ApplicationVersion)" Condition="'$(ApplicationVersion)' != ''" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiImage Include="Resources\Images\**\*" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <MauiFont Include="Resources\Fonts\**\*" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <MauiAsset Include="Resources\Raw\**\*" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
+      <LogicalName>%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </MauiAsset>
+  </ItemGroup>
+
+  <ItemGroup Condition="'@(MauiIcon)' == ''">
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Condition="Exists('Resources\AppIcon\appicon.svg')" />
+    <MauiIcon Include="Resources\AppIcon\appicon.png" Condition="!Exists('Resources\AppIcon\appicon.svg') and Exists('Resources\AppIcon\appicon.png')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="buildTransitive\**" />
+    <Compile Remove="build\**" />
+    <EmbeddedResource Remove="buildTransitive\**" />
+    <EmbeddedResource Remove="build\**" />
+    <MauiCss Remove="buildTransitive\**" />
+    <MauiCss Remove="build\**" />
+    <MauiXaml Remove="buildTransitive\**" />
+    <MauiXaml Remove="build\**" />
+    <None Remove="buildTransitive\**" />
+    <None Remove="build\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.120" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.120" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4" PrivateAssets="none" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" PrivateAssets="none" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4" PrivateAssets="none" />
+    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="3.119.4" />
+    <PackageReference Include="Svg.Skia" Version="3.2.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" ExcludeAssets="build;buildTransitive" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ContentWithTargetPath Include="@(MauiImage)">
+      <TargetPath Condition="'%(Link)' != ''">$([System.IO.Path]::GetFileName('%(Link)'))</TargetPath>
+      <TargetPath Condition="'%(Link)' == ''">%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiImage)">
+      <TargetPath>Resources\Images\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiFont)">
+      <TargetPath>%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiAsset)">
+      <TargetPath Condition="'%(LogicalName)' != ''">%(LogicalName)</TargetPath>
+      <TargetPath Condition="'%(LogicalName)' == ''">%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiIcon)">
+      <TargetPath>%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="buildTransitive\Platform.Maui.Terminal.props" />
+    <None Include="buildTransitive\Platform.Maui.Terminal.targets" />
+    <None Include="build\Platform.Maui.Terminal.props" />
+    <None Include="build\Platform.Maui.Terminal.targets" />
+  </ItemGroup>
+
+</Project>

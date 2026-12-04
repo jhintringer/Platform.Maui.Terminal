@@ -1,0 +1,52 @@
+# .NET / MAUI / console build and publish output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+
+# Visual Studio local state
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.pubxml.user
+
+# NuGet packages and local restore folders
+[Pp]ackages/
+*.nupkg
+*.snupkg
+*.nupkg.sha512
+
+# Test results and coverage
+[Tt]est[Rr]esults/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# MAUI application bundles and signing credentials
+*.apk
+*.aab
+*.ipa
+*.app/
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.dSYM/
+*.pfx
+*.p12
+*.keystore
+*.jks
+*.mobileprovision
+
+# Logs, crash dumps, and local session files
+*.log
+*.dmp
+mono_crash.*
+/session-state/
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

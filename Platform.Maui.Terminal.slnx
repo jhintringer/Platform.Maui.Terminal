@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Platform.Maui.Terminal/Platform.Maui.Terminal.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Platform.Maui.Terminal.Sample/Platform.Maui.Terminal.Sample.csproj" />
+    <Project Path="samples/Platform.Maui.Terminal.ServerMonitor/Platform.Maui.Terminal.ServerMonitor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Platform.Maui.Terminal.Tests/Platform.Maui.Terminal.Tests.csproj" />
+  </Folder>
+</Solution>

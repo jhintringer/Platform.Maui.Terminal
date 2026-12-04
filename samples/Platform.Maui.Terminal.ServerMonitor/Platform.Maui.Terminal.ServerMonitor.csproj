@@ -1,0 +1,95 @@
+<Project>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseMaui>true</UseMaui>
+    <RootNamespace>Platform.Maui.Terminal.ServerMonitor</RootNamespace>
+
+    <ApplicationTitle>AEGIS-9 Cyber-SOC Server Monitor</ApplicationTitle>
+    <ApplicationId>com.maui.terminal.servermonitor</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <NoWarn>$(NoWarn);MCTC001</NoWarn>
+    <DefineConstants>$(DefineConstants);TERMINAL;MAUI_TERMINAL</DefineConstants>
+    <!-- Terminal rendering does not use MAUI's implicit BlazorWebView packages. -->
+    <DisableMauiImplicitPackageReferences Condition="'$(DisableMauiImplicitPackageReferences)' == ''">true</DisableMauiImplicitPackageReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvailableItemName Include="MauiAsset" />
+    <AvailableItemName Include="MauiImage" />
+    <AvailableItemName Include="MauiIcon" />
+    <AvailableItemName Include="MauiFont" />
+    <AvailableItemName Include="MauiSplashScreen" />
+    <AssemblyMetadata Include="MauiApplicationId" Value="$(ApplicationId)" Condition="'$(ApplicationId)' != ''" />
+    <AssemblyMetadata Include="MauiApplicationTitle" Value="$(ApplicationTitle)" Condition="'$(ApplicationTitle)' != ''" />
+    <AssemblyMetadata Include="MauiApplicationDisplayVersion" Value="$(ApplicationDisplayVersion)" Condition="'$(ApplicationDisplayVersion)' != ''" />
+    <AssemblyMetadata Include="MauiApplicationVersion" Value="$(ApplicationVersion)" Condition="'$(ApplicationVersion)' != ''" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiImage Include="Resources\Images\**\*" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <MauiFont Include="Resources\Fonts\**\*" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <MauiAsset Include="Resources\Raw\**\*" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
+      <LogicalName>%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </MauiAsset>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Condition="Exists('Resources\AppIcon\appicon.svg')" />
+    <MauiIcon Include="Resources\AppIcon\appicon.png" Condition="!Exists('Resources\AppIcon\appicon.svg') and Exists('Resources\AppIcon\appicon.png')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.120" />
+    <PackageReference Include="Mapsui" Version="5.2.0" />
+    <PackageReference Include="Mapsui.Tiling" Version="5.2.0" />
+    <PackageReference Include="Mapsui.Rendering.Skia" Version="5.2.0" />
+    <PackageReference Include="CommunityToolkit.Maui.Camera" Version="7.0.0" />
+    <PackageReference Include="FlashCap" Version="1.13.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Platform.Maui.Terminal\Platform.Maui.Terminal.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ContentWithTargetPath Include="@(MauiImage)">
+      <TargetPath Condition="'%(Link)' != ''">$([System.IO.Path]::GetFileName('%(Link)'))</TargetPath>
+      <TargetPath Condition="'%(Link)' == ''">%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiImage)">
+      <TargetPath>Resources\Images\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiFont)">
+      <TargetPath>%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiAsset)">
+      <TargetPath Condition="'%(LogicalName)' != ''">%(LogicalName)</TargetPath>
+      <TargetPath Condition="'%(LogicalName)' == ''">%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="@(MauiIcon)">
+      <TargetPath>%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <ItemGroup>
+    <!-- After SDK imports, use the standard folder publisher instead of MAUI's native-app publisher. -->
+    <ProjectCapability Remove="Maui" />
+  </ItemGroup>
+
+</Project>

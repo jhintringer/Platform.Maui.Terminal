@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Platform.Maui.Terminal.Essentials</RootNamespace>
+
+    <!-- NuGet Package Configuration -->
+    <PackageId>Platform.Maui.Terminal.Essentials</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Platform.Maui.Terminal Contributors</Authors>
+    <Description>MAUI Essentials companion package for Platform.Maui.Terminal (AppInfo, FileSystem, DeviceInfo, DeviceDisplay, Clipboard via OSC 52, Preferences, Launcher).</Description>
+    <PackageTags>maui;terminal;essentials;sixel;console</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\packages</PackageOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Platform.Maui.Terminal\Platform.Maui.Terminal.csproj" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.120" />
+  </ItemGroup>
+
+</Project>
